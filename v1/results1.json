@@ -1,0 +1,23 @@
+{
+  "boardStage": "preflop",
+  "monteCarloIterations": 10000,
+  "totalSimulations": 10000,
+  "tieCount": 38,
+  "playerResults": [
+    {
+      "playerId": "player1",
+      "winCount": 6553,
+      "winPercentage": 65.53
+    },
+    {
+      "playerId": "player2",
+      "winCount": 1480,
+      "winPercentage": 14.799999999999999
+    },
+    {
+      "playerId": "player3",
+      "winCount": 1929,
+      "winPercentage": 19.29
+    }
+  ]
+}

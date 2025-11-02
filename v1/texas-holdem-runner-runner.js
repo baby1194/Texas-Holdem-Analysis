@@ -312,6 +312,33 @@ class DeckGenerator {
     }
     return deck;
   }
+
+  /**
+   * Fisher-Yates shuffle algorithm for shuffling deck
+   */
+  static shuffleDeck(deck) {
+    const shuffled = [...deck];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  /**
+   * Draws random cards from remaining deck
+   */
+  static drawRandomCards(usedCards, count) {
+    const allCards = this.generateFullDeck();
+    const remainingCards = allCards.filter(
+      (card) =>
+        !usedCards.some(
+          (used) => used.rank === card.rank && used.suit === card.suit
+        )
+    );
+    const shuffled = this.shuffleDeck(remainingCards);
+    return shuffled.slice(0, count);
+  }
 }
 
 /**
@@ -1086,6 +1113,79 @@ class RunnerRunnerDescriber {
   }
 }
 
+/**
+ * Monte Carlo simulation for pre-flop win probability
+ * @param {Array} players - Array of player objects with hole cards
+ * @param {number} iterations - Number of Monte Carlo simulations (default: 10000)
+ * @returns {Object} Results with win probabilities for each player
+ */
+function analyzePreFlop(players, iterations = 10000) {
+  // Convert input to Card objects
+  const playerCards = players.map((player) =>
+    player.cards.map((card) => new Card(card.rank, card.suit))
+  );
+
+  // Collect all used cards
+  const usedCards = [...playerCards.flat()];
+
+  // Initialize results
+  const results = {
+    boardStage: "preflop",
+    monteCarloIterations: iterations,
+    totalSimulations: 0,
+    tieCount: 0,
+    playerResults: players.map((player, index) => ({
+      playerId: player.id || index,
+      winCount: 0,
+      winPercentage: 0,
+    })),
+  };
+
+  // Run Monte Carlo simulations
+  for (let i = 0; i < iterations; i++) {
+    // Draw random 5 community cards
+    const communityCards = DeckGenerator.drawRandomCards(usedCards, 5);
+
+    // Evaluate each player's hand
+    const playerHands = playerCards.map((cards, index) => ({
+      playerIndex: index,
+      hand: HandEvaluator.evaluateHand(cards, communityCards),
+    }));
+
+    // Find winner(s) - check for ties
+    const sortedHands = playerHands.sort((a, b) =>
+      HandEvaluator.compareHands(b.hand.rank, a.hand.rank)
+    );
+
+    // Check if there's a clear winner (no tie)
+    const bestHand = sortedHands[0];
+    const isTie =
+      sortedHands.length > 1 &&
+      HandEvaluator.compareHands(
+        bestHand.hand.rank,
+        sortedHands[1].hand.rank
+      ) === 0;
+
+    // Count wins and ties
+    if (!isTie) {
+      const winnerResult = results.playerResults[bestHand.playerIndex];
+      winnerResult.winCount++;
+    } else {
+      results.tieCount++;
+    }
+
+    results.totalSimulations++;
+  }
+
+  // Calculate win percentages
+  results.playerResults.forEach((playerResult) => {
+    playerResult.winPercentage =
+      (playerResult.winCount / results.totalSimulations) * 100;
+  });
+
+  return results;
+}
+
 function analyzeOuts(boardState, players) {
   // Convert input to Card objects
   const boardCards = boardState.map((card) => new Card(card.rank, card.suit));
@@ -1356,6 +1456,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     analyzeOuts,
     analyzeRunnerRunnerOuts,
+    analyzePreFlop,
     createCard,
     Card,
     HandEvaluator,

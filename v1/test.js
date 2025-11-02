@@ -4,6 +4,7 @@ const {
   analyzeRunnerRunnerOuts,
   createCard,
   analyzeOuts,
+  analyzePreFlop,
 } = require("./texas-holdem-runner-runner.js");
 
 // Define the board state (3 cards)
@@ -17,20 +18,23 @@ const boardState = [
 const players = [
   {
     id: "player1",
-    cards: [createCard("J", "heart"), createCard("2", "diamond")],
+    cards: [createCard("J", "heart"), createCard("J", "diamond")],
   },
   {
     id: "player2",
-    cards: [createCard("10", "spade"), createCard("3", "heart")],
+    cards: [createCard("3", "spade"), createCard("3", "heart")],
   },
   {
     id: "player3",
-    cards: [createCard("10", "heart"), createCard("7", "spade")],
+    cards: [createCard("7", "heart"), createCard("7", "spade")],
   },
 ];
 
 const results = analyzeOuts(boardState, players);
 
 fs.writeFileSync("results.json", JSON.stringify(results, null, 2));
-console.log(`Total combinations: ${results.totalCombinations}`);
-console.log(`Ties: ${results.tieCount}`);
+// console.log(`Total combinations: ${results.totalCombinations}`);
+// console.log(`Ties: ${results.tieCount}`);
+
+const results1 = analyzePreFlop(players);
+fs.writeFileSync("results1.json", JSON.stringify(results1, null, 2));

@@ -4,6 +4,7 @@
 
 const {
   analyzeRunnerRunnerOuts,
+  analyzePreFlop,
   createCard,
 } = require("./texas-holdem-runner-runner.js");
 
@@ -230,6 +231,64 @@ function example4() {
   return results;
 }
 
+// Example 5: Pre-flop Monte Carlo analysis
+function example5() {
+  console.log("\n\n=== Example 5: Pre-Flop Monte Carlo Analysis ===\n");
+
+  // Pre-flop scenario: No board cards
+  const players = [
+    {
+      id: "premium_pair",
+      cards: [createCard("A", "spade"), createCard("A", "heart")],
+    },
+    {
+      id: "suited_cards",
+      cards: [createCard("K", "spade"), createCard("Q", "spade")],
+    },
+    {
+      id: "off_suit",
+      cards: [createCard("7", "diamond"), createCard("2", "club")],
+    },
+  ];
+
+  console.log("Pre-flop scenario with 3 players:");
+  players.forEach((player) => {
+    console.log(
+      `  ${player.id}: ${player.cards[0].rank} of ${player.cards[0].suit}, ${player.cards[1].rank} of ${player.cards[1].suit}`
+    );
+  });
+
+  // Run Monte Carlo simulation
+  const results = analyzePreFlop(players, 10000);
+
+  console.log(`\nResults (${results.monteCarloIterations} iterations):`);
+  console.log(`  Total Simulations: ${results.totalSimulations}`);
+  console.log(`  Tie Count: ${results.tieCount}`);
+
+  // Sort players by win percentage
+  const sortedPlayers = results.playerResults.sort(
+    (a, b) => b.winPercentage - a.winPercentage
+  );
+
+  console.log("\nPlayer Win Probabilities:");
+  sortedPlayers.forEach((player, index) => {
+    console.log(
+      `${index + 1}. ${player.playerId}: ${player.winPercentage.toFixed(2)}% (${
+        player.winCount
+      } wins)`
+    );
+  });
+
+  // Verify probabilities sum to approximately 100%
+  const totalWinPercentage = results.playerResults.reduce(
+    (sum, pr) => sum + pr.winPercentage,
+    0
+  );
+  console.log(`\nTotal Win Percentage: ${totalWinPercentage.toFixed(2)}%`);
+
+  return results;
+}
+
 // Run all examples
 function runAllExamples() {
   console.log("🎯 Texas Hold'em Runner-Runner Analysis Examples\n");
@@ -238,6 +297,7 @@ function runAllExamples() {
   example2();
   example3();
   example4();
+  example5();
 
   console.log("\n✨ All examples completed!");
 }
@@ -253,4 +313,5 @@ module.exports = {
   example2,
   example3,
   example4,
+  example5,
 };
